@@ -36,7 +36,10 @@ const CalendarPage = ({ todos }) => {
         return acc;
     }, {});
 
-    const [selectedDate, setSelectedDate] = useState(null);
+    // 默认选中当天的日期
+    const today = new Date();
+    const formattedToday = `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+    const [selectedDate, setSelectedDate] = useState(formattedToday);
 
     const formatDateKey = (day) => {
         const d = new Date(year, month, day);

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react';
 
 const CalendarPage = ({ todos }) => {
-    const completedTodos = todos.filter(t => t.completed);
+    const completedTodos = useMemo(() => todos.filter(t => t.completed), [todos]);
 
     const [currentDate, setCurrentDate] = useState(new Date());
 
@@ -18,23 +18,25 @@ const CalendarPage = ({ todos }) => {
     const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
     const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
 
-    // Group todos by date
-    const todosByDate = completedTodos.reduce((acc, todo) => {
-        let dateStr = todo.completedDate || todo.timestamp?.split(' ')[0];
-        // Normalize to YYYY/MM/DD
-        try {
-            const d = new Date(dateStr);
-            if (!isNaN(d.getTime())) {
-                dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    // 按日期分组待办事项（使用 useMemo 缓存计算结果）
+    const todosByDate = useMemo(() => {
+        return completedTodos.reduce((acc, todo) => {
+            let dateStr = todo.completedDate || todo.timestamp?.split(' ')[0];
+            // 标准化为 YYYY/MM/DD 格式
+            try {
+                const d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                    dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+                }
+            } catch {
+                // 解析失败时保留原始值
             }
-        } catch {
-            // keep original if parsing fails
-        }
 
-        if (!acc[dateStr]) acc[dateStr] = [];
-        acc[dateStr].push(todo);
-        return acc;
-    }, {});
+            if (!acc[dateStr]) acc[dateStr] = [];
+            acc[dateStr].push(todo);
+            return acc;
+        }, {});
+    }, [completedTodos]);
 
     const [selectedDate, setSelectedDate] = useState(null);
 

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { Home, Calendar, Send } from 'lucide-react';
 

@@ -1,8 +1,8 @@
-import React from 'react';
-import { motion as Motion, AnimatePresence } from 'framer-motion';
-import { Trash2, CheckCircle, Circle, Clock } from 'lucide-react';
+import { memo } from 'react';
+import { motion as Motion } from 'framer-motion';
+import { Trash2, CheckCircle, Circle } from 'lucide-react';
 
-const TodoItem = ({ todo, onToggle, onDelete }) => {
+const TodoItem = memo(({ todo, onToggle, onDelete }) => {
     // Assuming formattedDate is defined elsewhere or should be added.
     const formattedDate = todo.createdDate || '';
 
@@ -82,6 +82,6 @@ const TodoItem = ({ todo, onToggle, onDelete }) => {
             </div>
         </Motion.div>
     );
-};
+});
 
 export default TodoItem;

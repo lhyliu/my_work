@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, MessageSquare } from 'lucide-react';
 import TodoItem from '../components/TodoItem';
@@ -7,8 +7,8 @@ const HomePage = ({ todos, onToggle, onDelete }) => {
     const [isCollapsed, setIsCollapsed] = useState(true);
     const scrollRef = useRef(null);
 
-    const pendingTodos = todos.filter(t => !t.completed);
-    const completedTodos = todos.filter(t => t.completed);
+    const pendingTodos = useMemo(() => todos.filter(t => !t.completed), [todos]);
+    const completedTodos = useMemo(() => todos.filter(t => t.completed), [todos]);
 
     // Auto-scroll to bottom when new pending todos are added
     useEffect(() => {

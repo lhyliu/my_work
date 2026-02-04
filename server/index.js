@@ -41,7 +41,7 @@ app.get('/api/todos', (req, res) => {
 
 app.post('/api/todos', (req, res) => {
   const { text, timestamp, createdDate } = req.body;
-  
+
   if (!text) {
     res.status(400).json({ error: 'Text is required' });
     return;
@@ -50,7 +50,7 @@ app.post('/api/todos', (req, res) => {
   db.run(
     'INSERT INTO todos (text, completed, timestamp, createdDate) VALUES (?, ?, ?, ?)',
     [text, 0, timestamp, createdDate],
-    function(err) {
+    function (err) {
       if (err) {
         res.status(500).json({ error: err.message });
         return;
@@ -73,7 +73,7 @@ app.put('/api/todos/:id', (req, res) => {
   db.run(
     'UPDATE todos SET completed = ?, completedDate = ? WHERE id = ?',
     [completed, completedDate, id],
-    function(err) {
+    function (err) {
       if (err) {
         res.status(500).json({ error: err.message });
         return;
@@ -96,7 +96,7 @@ app.put('/api/todos/:id', (req, res) => {
 app.delete('/api/todos/:id', (req, res) => {
   const id = req.params.id;
 
-  db.run('DELETE FROM todos WHERE id = ?', [id], function(err) {
+  db.run('DELETE FROM todos WHERE id = ?', [id], function (err) {
     if (err) {
       res.status(500).json({ error: err.message });
       return;
@@ -112,3 +112,19 @@ app.delete('/api/todos/:id', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+// 优雅关闭数据库连接
+const gracefulShutdown = () => {
+  console.log('Shutting down gracefully...');
+  db.close((err) => {
+    if (err) {
+      console.error('Error closing database:', err.message);
+      process.exit(1);
+    }
+    console.log('Database connection closed.');
+    process.exit(0);
+  });
+};
+
+process.on('SIGINT', gracefulShutdown);
+process.on('SIGTERM', gracefulShutdown);

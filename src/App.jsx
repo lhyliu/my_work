@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import HomePage from './pages/HomePage';
 import CalendarPage from './pages/CalendarPage';
@@ -28,7 +28,7 @@ const App = () => {
     return `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`;
   };
 
-  const addTodo = async (text) => {
+  const addTodo = useCallback(async (text) => {
     if (!text.trim()) return;
     const now = new Date();
     const newTodo = {
@@ -45,46 +45,44 @@ const App = () => {
         body: JSON.stringify(newTodo)
       });
       const savedTodo = await response.json();
-      setTodos([...todos, savedTodo]);
+      setTodos(prev => [...prev, savedTodo]);
     } catch (error) {
       console.error('Error adding todo:', error);
     }
-  };
+  }, []);
 
-  const toggleTodo = async (id) => {
-    const todo = todos.find(t => t.id === id);
-    if (!todo) return;
+  const toggleTodo = useCallback(async (id) => {
+    setTodos(prev => {
+      const todo = prev.find(t => t.id === id);
+      if (!todo) return prev;
 
-    const now = new Date();
-    const updatedCompleted = !todo.completed;
-    const updatedCompletedDate = updatedCompleted ? getFormattedDate(now) : null;
+      const now = new Date();
+      const updatedCompleted = !todo.completed;
+      const updatedCompletedDate = updatedCompleted ? getFormattedDate(now) : null;
 
-    try {
-      const response = await fetch(`${API_URL}/${id}`, {
+      fetch(`${API_URL}/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           completed: updatedCompleted ? 1 : 0,
           completedDate: updatedCompletedDate
         })
-      });
-      const updatedTodo = await response.json();
-      setTodos(todos.map(t => t.id === id ? updatedTodo : t));
-    } catch (error) {
-      console.error('Error toggling todo:', error);
-    }
-  };
+      }).catch(error => console.error('Error toggling todo:', error));
 
-  const deleteTodo = async (id) => {
+      return prev.map(t => t.id === id ? { ...t, completed: updatedCompleted, completedDate: updatedCompletedDate } : t);
+    });
+  }, []);
+
+  const deleteTodo = useCallback(async (id) => {
     try {
       await fetch(`${API_URL}/${id}`, {
         method: 'DELETE'
       });
-      setTodos(todos.filter(t => t.id !== id));
+      setTodos(prev => prev.filter(t => t.id !== id));
     } catch (error) {
       console.error('Error deleting todo:', error);
     }
-  };
+  }, []);
 
   return (
     <div className="app-container" style={{ width: '100%', maxWidth: '500px', height: '90vh', display: 'flex', flexDirection: 'column', paddingBottom: '60px' }}>

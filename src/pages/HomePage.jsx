@@ -23,7 +23,7 @@ const HomePage = ({ todos, onToggle, onDelete }) => {
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', position: 'relative' }}>
-            <header style={{ padding: '4px 24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <header style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div className="glass-panel" style={{ padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <MessageSquare size={24} color="#a855f7" />
                 </div>
